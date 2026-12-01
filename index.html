@@ -175,7 +175,23 @@ textarea.memo{width:100%;min-height:48px;border:0;background:transparent;resize:
 .pick img{width:100%;height:100%;object-fit:cover}
 .pick svg{width:26px;height:26px}
 .pick .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:11px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:22px}
-.toast{position:fixed;left:50%;top:calc(var(--safeT) + 12px);transform:translateX(-50%) translateY(-16px);background:color-mix(in srgb,var(--t1) 88%,transparent);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:600;opacity:0;transition:.25s;z-index:30;pointer-events:none;white-space:nowrap}
+.seltxt{height:40px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;color:var(--t2)}
+.seltxt:active{background:var(--grey)}
+.seltxt.blue{color:var(--blue)}
+.ck{flex:none;width:24px;height:24px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;color:#fff}
+.ck svg{width:15px;height:15px;opacity:0}
+.on .ck{background:var(--blue);border-color:var(--blue)}
+.on .ck svg{opacity:1}
+.row.on{background:var(--blueW)}
+.tile{position:relative}
+.tile .ck{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.25);border-color:#fff}
+.tile.on{box-shadow:0 0 0 3px var(--blue) inset}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;display:flex;gap:8px;padding:10px 20px calc(10px + var(--safeB));background:var(--bg);border-top:1px solid var(--line);z-index:6}
+.selbar button{flex:1;height:52px;border-radius:14px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.selbar .mv{background:var(--grey);color:var(--t1)}
+.selbar .del{background:var(--red);color:#fff}
+.selbar button:disabled{opacity:.35}
+.toast{position:fixed;left:50%;top:calc(var(--safeT) + 64px);transform:translateX(-50%) translateY(-16px);background:color-mix(in srgb,var(--t1) 88%,transparent);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:600;opacity:0;transition:.25s;z-index:30;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 /* 설정 */
 .setup{padding:calc(var(--safeT) + 72px) 24px 40px;display:grid;gap:8px}
@@ -213,7 +229,8 @@ textarea.memo{width:100%;min-height:48px;border:0;background:transparent;resize:
 <section id="vMain" hidden>
   <header class="top">
     <h1 id="ttl">스크랩</h1>
-    <div class="hdr"><button class="icon" data-act="settings" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button><button class="icon" data-act="add" aria-label="스크랩 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="hdr" id="hdrNormal"><button class="seltxt" data-act="selStart">선택</button><button class="icon" data-act="settings" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button><button class="icon" data-act="add" aria-label="스크랩 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="hdr" id="hdrSel" hidden><button class="seltxt" data-act="selAll" id="selAllBtn">전체 선택</button><button class="seltxt blue" data-act="selEnd">완료</button></div>
   </header>
   <div id="demoNote" class="demo" hidden>데모 모드예요. 저장한 내용은 이 기기에만 남아요.</div>
 
@@ -231,6 +248,7 @@ textarea.memo{width:100%;min-height:48px;border:0;background:transparent;resize:
     <div id="doneList"></div>
   </div>
 
+  <div class="selbar" id="selBar" hidden><button class="mv" data-act="selMove" id="selMv">분류 옮기기</button><button class="del" data-act="selDel" id="selDel">삭제</button></div>
   <nav class="bnav">
     <button data-pane="list" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>스크랩</button>
     <button data-pane="done" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>해본 것</button>
@@ -465,7 +483,7 @@ function renderList(){
   if(!list.length){box.className='';box.innerHTML=S.items.length?(S.q.trim()?'<div class="empty"><b>검색 결과가 없어요</b>다른 단어로 찾아보세요.</div>':S.tab==='cat'?`<div class="empty"><b>아직 '${esc(S.cat)}' 스크랩이 없어요</b>+ 버튼으로 저장하거나, 다른 스크랩의 분류를 ${esc(S.cat)}(으)로 바꿔보세요.</div>`:S.tab==='none'?'<div class="empty"><b>미분류 스크랩이 없어요</b>모두 정리돼 있어요.</div>':'<div class="empty"><b>해당하는 스크랩이 없어요</b></div>'):'<div class="empty"><b>아직 스크랩이 없어요</b>오른쪽 위 + 버튼이나 공유 버튼으로 저장해보세요.</div>';return}
   if(S.tab==='cat'&&isRefCat(S.cat)){
     box.className='grid';
-    box.innerHTML=list.map(it=>{const im=thumbOf(it);return im?`<button class="tile" data-open="${esc(it.id)}"><img src="${esc(im)}" alt="" loading="lazy"><div class="tt">${esc(titleOf(it))}</div></button>`:`<button class="tile noimg" data-open="${esc(it.id)}"><div class="tt">${esc(titleOf(it))}</div></button>`}).join('');
+    box.innerHTML=list.map(it=>{const im=thumbOf(it),on=S.sel&&S.sel.has(it.id),ck=S.sel?`<span class="ck">${I.check}</span>`:'';return im?`<button class="tile${on?' on':''}" data-open="${esc(it.id)}">${ck}<img src="${esc(im)}" alt="" loading="lazy"><div class="tt">${esc(titleOf(it))}</div></button>`:`<button class="tile noimg${on?' on':''}" data-open="${esc(it.id)}">${ck}<div class="tt">${esc(titleOf(it))}</div></button>`}).join('');
     return;
   }
   box.className='list';
@@ -474,14 +492,15 @@ function renderList(){
     const where=S.tab==='cat'?(it.subcategory||''):[it.category,it.subcategory].filter(Boolean).join(' · ');
     const meta=[where,srcName(it.source),ago(it.created_at)].filter(Boolean).map(esc).join(' · ');
     const b=it.fetch_status==='pending'?'<span class="b blue">가져오는 중</span>':it.fetch_status==='fail'&&!it.caption&&!(it.images||[]).length&&!it.memo?'<span class="b red">내용 못 가져옴</span>':it.status==='done'?'<span class="b blue">해봤어요</span>':!it.category?'<span class="b">미분류</span>':'';
-    return`<button class="row" data-open="${esc(it.id)}"><div class="thumb">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:initial(it)}</div><div class="rt"><div class="rtitle">${esc(titleOf(it))}</div>${it.memo?`<div class="rmemo">${esc(it.memo)}</div>`:''}<div class="rmeta">${meta}</div>${b?`<div class="badges">${b}</div>`:''}</div></button>`;
+    const on=S.sel&&S.sel.has(it.id);
+    return`<button class="row${on?' on':''}" data-open="${esc(it.id)}">${S.sel?`<span class="ck">${I.check}</span>`:''}<div class="thumb">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:initial(it)}</div><div class="rt"><div class="rtitle">${esc(titleOf(it))}</div>${it.memo?`<div class="rmemo">${esc(it.memo)}</div>`:''}<div class="rmeta">${meta}</div>${b?`<div class="badges">${b}</div>`:''}</div></button>`;
   }).join('');
 }
 // 홈 맨 위: 아직 안 해본 기술 하나
 function todayPool(){return S.items.filter(i=>i.category&&!isRefCat(i.category)&&i.status!=='done').sort((a,b)=>a.created_at.localeCompare(b.created_at))}
 function renderToday(){
   const box=$('#today'),pool=todayPool();
-  if(S.tab!=='all'||S.q.trim()||!pool.length){box.innerHTML='';return}
+  if(S.sel||S.tab!=='all'||S.q.trim()||!pool.length){box.innerHTML='';return}
   if(S.todayIdx==null)S.todayIdx=Math.floor(Date.now()/864e5)%pool.length;
   const it=pool[S.todayIdx%pool.length];
   box.innerHTML=`<div class="today"><div class="lb">아직 안 해본 것 ${pool.length}개 중 하나</div><button class="tt" data-open="${esc(it.id)}">${esc(titleOf(it))}</button>${it.howto?`<div class="hw">${esc(it.howto)}</div>`:''}<div class="bt"><button class="go" data-open="${esc(it.id)}">열어보기</button>${pool.length>1?'<button class="nx" data-act="nextToday">다른 거 볼래요</button>':''}</div></div>`;
@@ -495,11 +514,22 @@ function renderDone(){
   $('#doneList').className=done.length?'list':'';
   $('#doneList').innerHTML=done.length?done.map(it=>{const im=store.img(it.result_image)||thumbOf(it);return`<button class="row" data-open="${esc(it.id)}"><div class="thumb">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:initial(it)}</div><div class="rt"><div class="rtitle">${esc(titleOf(it))}</div><div class="rmeta">${it.done_at?esc(ago(it.done_at))+' 해봄':''}${it.result_image?' · 결과물 있음':''}</div></div></button>`}).join(''):'<div class="empty"><b>아직 해본 게 없어요</b>스크랩을 열고 해봤어요를 눌러보세요.</div>';
 }
+function renderSel(){
+  const on=!!S.sel;
+  $('#hdrNormal').hidden=on;$('#hdrSel').hidden=!on;
+  $('#selBar').hidden=!on;document.querySelector('.bnav').hidden=on;
+  if(!on){$('#ttl').textContent=S.pane==='list'?'스크랩':'해본 것';return}
+  const n=S.sel.size,vis=filtered().map(i=>i.id);
+  $('#ttl').textContent=n?`${n}개 선택`:'선택';
+  $('#selAllBtn').textContent=vis.length&&vis.every(id=>S.sel.has(id))?'선택 해제':'전체 선택';
+  $('#selDel').textContent=n?`${n}개 삭제`:'삭제';$('#selDel').disabled=!n;$('#selMv').disabled=!n;
+}
 function render(){
   $('#paneList').hidden=S.pane!=='list';$('#paneDone').hidden=S.pane!=='done';
   $('#ttl').textContent=S.pane==='list'?'스크랩':'해본 것';
   document.querySelectorAll('.bnav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.pane===S.pane));
   if(S.pane==='list')renderList();else renderDone();
+  renderSel();
   if(S.open)renderDetail();
 }
 
@@ -647,11 +677,13 @@ document.addEventListener('click',async e=>{
   const d=t.dataset;
   if(d.tab){S.tab=d.tab;S.cat=d.tab==='cat'?d.cat:null;S.sub=null;renderList();return}
   if('sub' in d){S.sub=d.sub||null;renderList();return}
-  if(d.pane){S.pane=d.pane;window.scrollTo(0,0);render();return}
+  if(d.pane){S.sel=null;S.pane=d.pane;window.scrollTo(0,0);render();return}
   if(d.dupopen){const f=S.pending,id=d.open;S.pending=null;closeSheet();if(f&&f.files.length){toast('이미지를 붙이는 중이에요');try{let r;for(const x of f.files)r=await store.attach(id,'images',x);upd(r)}catch(err){toast(err.message)}}S.pane='list';render();openDetail(id);return}
+  if(d.open&&S.sel&&t.closest('#list')){S.sel.has(d.open)?S.sel.delete(d.open):S.sel.add(d.open);renderList();renderSel();return}
   if(d.open){if(!$('#sheet').hidden)closeSheet();openDetail(d.open);return}
   if(d.pick){pickSheet(d.pick);return}
   if(d.field){const patch={[d.field]:d.val||null,auto_class:false};if(d.field==='category')patch.subcategory=null;closeSheet();save(S.open,patch);return}
+  if('movecat' in d){const to=d.movecat||null,ids=[...S.sel];closeSheet();toast('옮기는 중이에요');let ok=0;for(const id of ids){const it=S.items.find(i=>i.id===id);if(!it)continue;if(it.category===to){ok++;continue}const patch={category:to,subcategory:null,auto_class:false};Object.assign(it,patch);try{await store.update(id,patch);ok++}catch{}}S.sel=null;render();toast(`${ok}개를 ${to||'미분류'}(으)로 옮겼어요`);return}
   if(d.unpick){S.picks.splice(+d.unpick,1);renderPicks();return}
   if(d.qc){S.qc=S.qc===d.qc?null:d.qc;renderQ();return}
   if(t.id==='aGo'){
@@ -668,6 +700,12 @@ document.addEventListener('click',async e=>{
   if(editClick(d))return;
   switch(d.act){
     case'add':addSheet();break;
+    case'selStart':S.pane='list';S.sel=new Set();render();break;
+    case'selEnd':S.sel=null;render();break;
+    case'selAll':{const vis=filtered().map(i=>i.id);if(vis.length&&vis.every(id=>S.sel.has(id)))vis.forEach(id=>S.sel.delete(id));else vis.forEach(id=>S.sel.add(id));renderList();renderSel();break}
+    case'selDel':{const n=S.sel.size;if(!n)break;sheet(`<h4>${n}개를 삭제할까요?</h4><p class="sub">붙여둔 이미지와 결과물도 함께 지워지고, 되돌릴 수 없어요.</p><button class="btn red" data-act="selDelGo">${n}개 삭제하기</button><div style="height:8px"></div><button class="btn ghost" data-act="sheetClose">취소</button>`);break}
+    case'selDelGo':{const ids=[...S.sel];closeSheet();let ok=0;toast('삭제하는 중이에요');for(const id of ids){try{await store.remove(id);S.items=S.items.filter(i=>i.id!==id);S.sel.delete(id);ok++}catch{}}S.sel=null;render();toast(ok===ids.length?`${ok}개 삭제했어요`:`${ok}개 삭제했어요. ${ids.length-ok}개는 실패했어요`);break}
+    case'selMove':{if(!S.sel.size)break;sheet(`<h4>${S.sel.size}개를 어디로 옮길까요?</h4>`+catNames().map(c=>`<button class="opt" data-movecat="${esc(c)}">${esc(c)}</button>`).join('')+`<button class="opt" data-movecat="" style="color:var(--t3)">미분류로</button>`);break}
     case'nextToday':S.todayIdx=(S.todayIdx||0)+1;renderToday();break;
     case'paste':try{const s=await navigator.clipboard.readText();$('#aUrl').value=s.trim();canAdd()}catch{toast('입력칸을 길게 눌러 붙여넣어 주세요')}break;
     case'pickimg':pickFiles('add',true);break;
