@@ -351,7 +351,7 @@ const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result
 // ---- 저장소: 실제(Supabase) ----
 function Remote(cfg){
   async function call(a,body,form){
-    const r=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/api?a='+a,{method:'POST',headers:form?{'x-app-key':cfg.key}:{'x-app-key':cfg.key,'content-type':'application/json'},body:form?body:JSON.stringify(body||{})});
+    const r=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/'+(CFG.functionName||'api')+'?a='+a,{method:'POST',headers:form?{'x-app-key':cfg.key}:{'x-app-key':cfg.key,'content-type':'application/json'},body:form?body:JSON.stringify(body||{})});
     let j={};try{j=await r.json()}catch{}
     if(r.status===401){const e=new Error('비밀번호가 맞지 않아요');e.auth=true;throw e}
     if(!r.ok)throw new Error(j.error||'연결에 실패했어요');
